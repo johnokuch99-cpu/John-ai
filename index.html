@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Anywaa Dictionary · Medicine</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+    body {
+      background: #f5f2ed;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    /* mobile first – container */
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      width: 100%;
+      background: white;
+      min-height: 100vh;
+      box-shadow: 0 0 20px rgba(0,0,0,0.05);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    /* header */
+    .header {
+      background: #1e3c2c;
+      color: white;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .hamburger {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 28px;
+      cursor: pointer;
+      padding: 0 4px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 40px;
+      transition: background 0.2s;
+    }
+    .hamburger:active {
+      background: rgba(255,255,255,0.2);
+    }
+    .header h1 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      flex: 1;
+    }
+    .header h1 small {
+      font-weight: 300;
+      font-size: 0.75rem;
+      opacity: 0.8;
+      margin-left: 8px;
+    }
+    /* side navigation (hamburger) */
+    .nav-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 100;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .nav-overlay.open {
+      display: block;
+      opacity: 1;
+    }
+    .nav-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 280px;
+      max-width: 80%;
+      height: 100%;
+      background: #1e3c2c;
+      color: #f0ede8;
+      z-index: 110;
+      transform: translateX(-100%);
+      transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+      padding: 28px 20px 32px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 4px 0 20px rgba(0,0,0,0.3);
+      overflow-y: auto;
+    }
+    .nav-drawer.open {
+      transform: translateX(0);
+    }
+    .nav-drawer .close-btn {
+      background: none;
+      border: none;
+      color: #ddd;
+      font-size: 30px;
+      align-self: flex-end;
+      margin-bottom: 24px;
+      cursor: pointer;
+      padding: 0 8px;
+    }
+    .nav-drawer .brand {
+      font-size: 1.8rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: #f5e7c8;
+      border-bottom: 1px solid #3a5a48;
+      padding-bottom: 12px;
+      margin-bottom: 24px;
+    }
+    .nav-drawer .brand span {
+      font-weight: 300;
+      font-size: 1rem;
+      display: block;
+      color: #b8c9b8;
+      margin-top: 4px;
+    }
+    .nav-btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .nav-btn {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid #3f5f4b;
+      border-radius: 40px;
+      padding: 14px 18px;
+      color: #f5f0e6;
+      font-size: 1.05rem;
+      font-weight: 500;
+      text-align: left;
+      transition: all 0.15s;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+    .nav-btn:active {
+      background: #2f4d3a;
+      border-color: #7fa089;
+      transform: scale(0.97);
+    }
+    .nav-btn i {
+      font-style: normal;
+      font-size: 1.3rem;
+      min-width: 28px;
+    }
+    .nav-footer {
+      margin-top: 24px;
+      font-size: 0.8rem;
+      color: #9aae9a;
+      border-top: 1px solid #31503d;
+      padding-top: 18px;
+      text-align: center;
+    }
+    /* main content */
+    .content {
+      padding: 16px 14px 30px;
+      flex: 1;
+    }
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #1e3c2c;
+      border-left: 6px solid #b68b6b;
+      padding-left: 14px;
+      margin: 24px 0 16px 0;
+    }
+    .section-title:first-of-type {
+      margin-top: 6px;
+    }
+    .card-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .entry-item {
+      background: #fcfaf7;
+      border-radius: 18px;
+      padding: 14px 16px;
+      border: 1px solid #e3dad2;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+      transition: 0.1s;
+    }
+    .entry-item:active {
+      background: #f3ede7;
+    }
+    .entry-term {
+      font-weight: 700;
+      color: #0e2b1d;
+      font-size: 1.1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .entry-term .num {
+      font-weight: 400;
+      color: #7d6b5b;
+      font-size: 0.8rem;
+      margin-right: 4px;
+    }
+    .entry-def {
+      font-size: 0.95rem;
+      color: #2f3e30;
+      margin-top: 6px;
+      line-height: 1.4;
+      padding-left: 6px;
+      border-left: 2px solid #cdb8a8;
+      padding-left: 12px;
+    }
+    .entry-def small {
+      display: inline-block;
+      background: #e7dfd7;
+      padding: 2px 12px 2px 10px;
+      border-radius: 30px;
+      font-size: 0.7rem;
+      color: #3f3a34;
+      margin-right: 6px;
+      letter-spacing: 0.3px;
+    }
+    .badge-traditional {
+      background: #3b5d47;
+      color: #f3f0e6;
+      border-radius: 30px;
+      font-size: 0.6rem;
+      padding: 2px 12px;
+      margin-left: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .hr-divider {
+      margin: 24px 0 10px;
+      border: 0;
+      height: 2px;
+      background: linear-gradient(to right, #b7a48f, #ded3c7);
+    }
+    .footnote {
+      background: #f3efe9;
+      border-radius: 40px;
+      padding: 16px 18px;
+      margin: 30px 0 10px;
+      border: 1px dashed #b29d89;
+      font-size: 0.9rem;
+      color: #2d3d2e;
+      text-align: center;
+    }
+    .footnote strong {
+      color: #1e3c2c;
+    }
+    /* table for contraception */
+    .table-wrap {
+      background: #f9f5ef;
+      border-radius: 28px;
+      padding: 14px 6px 10px 6px;
+      margin: 16px 0 8px;
+      border: 1px solid #dccfc2;
+      overflow-x: auto;
+    }
+    .table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.75rem;
+      min-width: 280px;
+    }
+    .table-wrap th {
+      background: #1e3c2c;
+      color: #f2ede4;
+      padding: 10px 6px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .table-wrap td {
+      padding: 10px 6px;
+      border-bottom: 1px solid #d6c9bc;
+      text-align: center;
+    }
+    .table-wrap tr:last-child td {
+      border-bottom: none;
+    }
+    .table-wrap td:first-child {
+      font-weight: 500;
+      color: #1f3f2b;
+    }
+    /* responsive */
+    @media (max-width: 400px) {
+      .header h1 { font-size: 1.0rem; }
+      .entry-term { font-size: 1rem; }
+    }
+    /* scroll behavior */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #ded6cd; }
+    ::-webkit-scrollbar-thumb { background: #5b7a64; border-radius: 10px; }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- header with hamburger -->
+    <header class="header">
+      <button class="hamburger" id="hamburgerBtn" aria-label="Open menu">☰</button>
+      <h1>Anywaa <small>Dictionary · Medicine</small></h1>
+    </header>
+
+    <!-- side nav (hamburger menu) -->
+    <div class="nav-overlay" id="navOverlay"></div>
+    <nav class="nav-drawer" id="navDrawer">
+      <button class="close-btn" id="closeNavBtn">✕</button>
+      <div class="brand">KÏÏNË <span>medicines & traditional</span></div>
+      <div class="nav-btn-group">
+        <button class="nav-btn" id="aboutBtn"><i>📖</i> About</button>
+        <button class="nav-btn" id="facebookBtn"><i>👍</i> Like us on Facebook</button>
+        <button class="nav-btn" id="gmailBtn"><i>✉️</i> Support Gmail</button>
+        <button class="nav-btn" id="telegramBtn"><i>📲</i> Telegram channel</button>
+      </div>
+      <div class="nav-footer">Anywaa · mobile dictionary</div>
+    </nav>
+
+    <!-- main content -->
+    <main class="content">
+      <!-- modern medicines -->
+      <h2 class="section-title">💊 Modern medicines</h2>
+      <div class="card-grid" id="modernList">
+        <!-- dynamically filled from JS -->
+      </div>
+
+      <hr class="hr-divider">
+
+      <!-- contraception methods -->
+      <h2 class="section-title">🔄 Jîêth jammi · contraception</h2>
+      <div class="card-grid" id="contraceptionList"></div>
+
+      <!-- effectiveness table -->
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Contraceptive methods</th><th>Effectiveness</th></tr></thead>
+          <tbody>
+            <tr><td>Rhythm (Calendar)</td><td>90%</td></tr>
+            <tr><td>Condom</td><td>97.5%</td></tr>
+            <tr><td>Diaphragm</td><td>97.5%</td></tr>
+            <tr><td>Pills</td><td>99.5%</td></tr>
+            <tr><td>Hormonal injections</td><td>99%</td></tr>
+            <tr><td>Hormonal implants</td><td>99%</td></tr>
+            <tr><td>Sterilization</td><td>100%</td></tr>
+            <tr><td>IUD</td><td>97.5%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- abbreviations -->
+      <h2 class="section-title">🔤 Medical abbreviations</h2>
+      <div class="card-grid" id="abbrevList"></div>
+
+      <!-- traditional medicines -->
+      <h2 class="section-title">🌿 Anywaa traditional</h2>
+      <div class="card-grid" id="traditionalList"></div>
+
+      <div class="footnote">
+        <strong>📌 Kïïtta Anywaa</strong> — traditional knowledge · use with care
+      </div>
+    </main>
+  </div>
+  <script>
+    (function() {
+      // ---------- data ----------
+      const modern = [
+        { id: 1, term: "Acetaminophen", def: "Kïïna mar rääm lak,pier, adïrïgï ki møøk." },
+        { id: 2, term: "Acetazolamide", def: "kïïna man kunynyø kiper dhaanhø mo wïïë da cît wala obooc." },
+        { id: 3, term: "Adapalene", def: "Kîîna mo mâna jâgê nee ba nyaacgî." },
+        { id: 4, term: "Adefovir", def: "Kunynyö kiper täw cwïïny." },
+        { id: 5, term: "Albendazole", def: "Kunynyîî kipir twîîngîî mo en dêêr dhaanhəə nee nââê." },
+        { id: 6, term: "Albuterol", def: "Kunynyîî kipir ni nâk mo jwîîêy teek nee tîîîê ni jîîîî." },
+        { id: 7, term: "Albuterol sulfate", def: "Kîîna mar kanyo nâk mo jwîîêy mar dhaanhəə teek." },
+        { id: 8, term: "Allopurinol", def: "Kunynyîî kipir laac nee dwəək piny." },
+        { id: 9, term: "Almodipine & benazepril", def: "Kunynyîî kipir tâw dîîîîîng riməə." },
+        { id: 10, term: "Amantadine HCl", def: "Kunynyîî kipir kêêdîî kî tâwwê mo rîîîîîng dêêl." },
+        { id: 11, term: "Amitriptyline", def: "Kunynyîî kipir tâw oniîra." },
+        { id: 12, term: "Amoxicillin", def: "Kunynyîî kipir kâw ni nâk mo râmîî wala dhaanhəə wəlləə." },
+        { id: 13, term: "Ampicillin", def: "Kunynyîî kipir tâw mo tîîyya BAAKTEERIYA kî ri laac wala ri jwîîêy mar dhaanhəə." },
+        { id: 14, term: "Anesthesia", def: "Bâny" },
+        { id: 15, term: "Antibacterial drugs", def: "Kîîîîîîî mwəəa nâk kunynyîîî kipir tâwwê mwəəa nâk gî kâla BAAKTEERIYA." },
+        { id: 16, term: "Anticancer drugs", def: "Kîîîîîî mwəəa nâk tâwwê mo KAANCIR raanygîi raanynyəə." },
+        { id: 17, term: "Antipoison", def: "Jenni mo kəəny dêêl kî gî kipir dhaanhəə mo ocaaməə kî jaaht." },
+        { id: 18, term: "Antivenom", def: "Jaath mar dhaanhəə mo okac thwîîllî kî twîîîîîîîîîîîîîîîîîîîî." },
+        { id: 19, term: "Antiviral drugs", def: "Kîîîîî mwəəa nâk gî kunynyîî kipir tâwwê mo BAAIRIC." },
+        { id: 20, term: "Anti-retroviral therapy", def: "Kîîîîî mar ÊÊDÇÎ(HIV/AIDS)." },
+      ];
+
+      const contra = [
+        { term: "Natural methods", def: "Man bee jöö manə gwək dêêl ki gə ki kəər mana näk oƟîc Jwəki. Rhythm (Calendar) & Breastfeeding (LAM)." },
+        { term: "Physical / barriers", def: "Condom, Female condom, Diaphragm (Cap)." },
+        { term: "Hormonal methods", def: "Mixed pill, Hormonal injections, Hormonal implants." },
+        { term: "Intrauterine device (IUD)", def: "Gîn mo cøtta yi dhaagø mo kipir nee dhaagø ba jîttë ki nyilaal." },
+        { term: "Sterilization / surgical", def: "Vasectomy & Female sterilization." },
+      ];
+
+      const abbrev = [
+        { id: 135, term: "ac.", def: "Kanyo poode nii poot kär cämö manynya gə nii löönynyî." },
+        { id: 136, term: "Bid", def: "Kîîna mo ləəny ni kwörê ariew ki yi cäng wala jaath." },
+        { id: 137, term: "BP", def: "Bēēt rimō." },
+        { id: 138, term: "C/O", def: "Gīna cāān jōwi kīplre." },
+        { id: 139, term: "Cap", def: "Gīnu en kīīnē yie." },
+        { id: 140, term: "CPAP", def: "Kanyo nāk mo dhaanhō thōng yīth nīline." },
+        { id: 141, term: "COPD", def: "Tāwwē mo tāgī kī ro obāw." },
+        { id: 142, term: "CVA", def: "Kanyo tīmē nī winyō manynya thōngō kī rimō." },
+        { id: 143, term: "D/C", def: "Ba cāāth nyīm." },
+        { id: 144, term: "g", def: "Rumī mar kīīnē." },
+        { id: 145, term: "gtt", def: "Jenni mwōa nāk tīīc nī da twōnō." },
+        { id: 146, term: "GL", def: "Cīīnō kī ic bēēt nī yie acīel." },
+        { id: 147, term: "GU", def: "Ena rī laac kī jap laac bēēt nī yie acīel." },
+        { id: 148, term: "hs.", def: "Kanyo cīi bang nīine bee noo lōōnynyī." },
+        { id: 149, term: "HA", def: "Rāām wīc." },
+        { id: 150, term: "HTN", def: "Rimō ena maal." },
+        { id: 151, term: "IBD", def: "Tāwwē mo cīīnō kī ic mwōa riyyō dōc." },
+        { id: 152, term: "IM", def: "Rāāa yī rīng dēēl." },
+        { id: 153, term: "IU", def: "Ĵap rōm mwōa nāk ongāāō kī bāāt ngōōm." },
+        { id: 154, term: "K", def: "Jaath mo ena kīīnē nī ena dēēt ELEMENTS mo CHEMISTRY." },
+        { id: 155, term: "KCL", def: "Ena jaath mo ena dēēt kīīnē nī poot da joōdō yī CHEMISTRY thwōō" },
+        { id: 156, term: "mg", def: "Rumī mar jaath wala kīīnē." },
+        { id: 157, term: "mcg", def: "Giraam acīel." },
+        { id: 158, term: "mL", def: "Rumī mar jaath mano en yī wīīlī." },
+        { id: 159, term: "N/V", def: "Lāām cwīny wala Ngōō." },
+        { id: 160, term: "NPO", def: "Ba kīththī kī Dhōk." },
+        { id: 161, term: "OD", def: "Wang mar bāāt cwīīc." },
+        { id: 162, term: "OS", def: "Wang mar bāāt caam." },
+        { id: 163, term: "OU", def: "Nying gi bēēt." },
+        { id: 164, term: "Pc", def: "Lōony ki kōor cam." },
+        { id: 165, term: "PO", def: "Kīththī ki dhōk." },
+        { id: 166, term: "Pm", def: "Noo manynyi bee noo tīī." },
+        { id: 167, term: "SOB", def: "Bung jwīēy." },
+        { id: 168, term: "SQ", def: "Rāāa tier kwōt dēēl." },
+        { id: 169, term: "Tid", def: "Kīīna mo lōony ni kwōrē adāk ki yi cāng wala jaath." },
+        { id: 170, term: "tab", def: "Kīīnē moo lōony." },
+        { id: 171, term: "tsp", def: "Ki ya apaal mar cay." },
+        { id: 172, term: "Qid", def: "Kīīna mo lōony ni kwōrē angween ki yi cāng wala jaath" },
+      ];
+
+      const traditional = [
+        { term: "Acikeea", def: "Tiere da thaalō nee kunynyē kipira adīrīgī ki rāām bārē." },
+        { term: "Agaak", def: "Winyō man kunynyō kipir tāw raan ni nāk mo obulō onyami ni ngatta tuu ki tāw raan." },
+        { term: "Akattanyōng", def: "Kunynyō kipir tāw KINHTHAROOTH ni nāk mo or aayi wōk īpwōō ki gō." },
+        { term: "Amōō", def: "Jaath mo tiere tar ni noo nyam tiere kunynyō kipir Ngwil-ec." },
+        { term: "Amula", def: "Pīga amula Kunynyō kipir īth mo ocoōt wala rāmō." },
+        { term: "Apaal", def: "Apaara Anywaa da bulō ki maac oo guurī kōore kunynyō kipir atwōda." },
+        { term: "Cīpōōlō", def: "Jaath man kunynyō kipira akōōga kanyo nāk mo dhaanhō othudhō ki gō wala opaaō ni da jiedhō aa pōge mwōe oo kīththī waanga akōōga." },
+        { term: "Dîjwîêy", def: "Tiere noo thaali kunynyô kipir Ngwil-ec." },
+        { term: "Jîîu", def: "Jaath man ki mano tâgê ki bôşge, lweette,apôngnge,nyaare gi kunynyô bêêt kipir rââm mo dagê dêêr dhaanhê jaak." },
+        { term: "Kîc", def: "Maar kîc kunynyô kipir atwôda." },
+        { term: "Kwôlo", def: "Jaath mo keec mo di nyamê kipir Keenhnhê." },
+        { term: "Laacthîk", def: "Kunynyô kipir kany mo okac teeng thwôl wala gwôk ki lâây môga bêêt ni tîîc ni twôna kanya nâk okaaê ki dêêrê kire." },
+        { term: "Nyâällô", def: "Maar nyâällô kunynyô kipir îth mo yie da caak." },
+        { term: "Nyimaac", def: "Têr nyimaac kunynyô kipir dhaanhê mo okac thwôllî ni tîîc ni di kierê ki pîî nee maadhe." },
+        { term: "Ocôsk", def: "Nyaare kunynyô kipir tâw PANG-GAC." },
+        { term: "Opât", def: "Apêge mwêe kunynyô kipir kany mo otoor dêêr dhaanhê nee dwêk kare ni tîîc ni wîra ding kanya nâk otoor noo otwôô ki thôôli." },
+        { term: "Oroteea", def: "Bôşge mwêe di thaalê kôşre noo maadhi adîrîgî ki rââm dhicwîny riemme riemmê." },
+        { term: "Otâängô", def: "Jaath mo îththê di nyamê kipir Keenhnhê." },
+        { term: "Pîk-kwôn", def: "Pîk kwôn kunynyô kipir dhaanhê moo caamê ki jaath nee Jaath tîîê ni ba tîêô." },
+        { term: "Otîît", def: "Jaath mo thilnh mo muulî ki piny mo bôşge thirê ni tiere da maadhê kipir tâw Keenhnhê nee riemme." },
+        { term: "Riedhê", def: "Jaath mo ki kwôrê mo thôôth jootta bâât liel ni tiere da nyamê kipir tâw Keenhnhê ni tiere nyimmi dôc." },
+        { term: "Thôô", def: "Nyaare noo nhôdhi kunynyô kipir tâw MILEERIYA." },
+      ];
+
+      function renderList(containerId, items, isAbbrev = false) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = '';
+        items.forEach((item, idx) => {
+          const div = document.createElement('div');
+          div.className = 'entry-item';
+          let termHtml = '';
+          if (item.id) {
+            termHtml = `<span class="num">${item.id}.</span> ${item.term}`;
+          } else {
+            termHtml = item.term;
+          }
+          if (!isAbbrev && containerId !== 'contraceptionList') {
+            // add small badge for traditional?
+            if (containerId === 'traditionalList') {
+              termHtml += `<span class="badge-traditional">🌿</span>`;
+            }
+          }
+          div.innerHTML = `<div class="entry-term">${termHtml}</div><div class="entry-def">${item.def}</div>`;
+          container.appendChild(div);
+        });
+      }
+
+      renderList('modernList', modern);
+      renderList('contraceptionList', contra);
+      renderList('abbrevList', abbrev, true);
+      renderList('traditionalList', traditional);
+
+      // ---------- navigation / hamburger ----------
+      const hamburger = document.getElementById('hamburgerBtn');
+      const navDrawer = document.getElementById('navDrawer');
+      const navOverlay = document.getElementById('navOverlay');
+      const closeNavBtn = document.getElementById('closeNavBtn');
+
+      function openNav() {
+        navDrawer.classList.add('open');
+        navOverlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+      function closeNav() {
+        navDrawer.classList.remove('open');
+        navOverlay.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      hamburger.addEventListener('click', openNav);
+      closeNavBtn.addEventListener('click', closeNav);
+      navOverlay.addEventListener('click', closeNav);
+
+      // nav buttons actions
+      document.getElementById('aboutBtn').addEventListener('click', function(e) {
+        closeNav();
+        alert('📞 Phone: +251993001891\nAnywaa Dictionary · medicine');
+      });
+      document.getElementById('facebookBtn').addEventListener('click', function(e) {
+        closeNav();
+        window.open('https://www.facebook.com/profile.php?id=61590200775537', '_blank');
+      });
+      document.getElementById('gmailBtn').addEventListener('click', function(e) {
+        closeNav();
+        window.location.href = 'mailto:johnokuch99@gmail.com?subject=Anywaa%20Dictionary';
+      });
+      document.getElementById('telegramBtn').addEventListener('click', function(e) {
+        closeNav();
+        window.open('http://www.t.me/Anywaaapps', '_blank');
+      });
+
+    })();
+  </script>
+</body>
+</html>
